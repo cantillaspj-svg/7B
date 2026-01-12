@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MYTHOLOGY AND FOLKLORE: PRELIM EXAM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Fauna+One&display=swap');
+        
+        :root {
+            --greek-gold: #d4af37;
+            --greek-blue: #0f172a;
+            --terracotta: #8e443d;
+            --parchment: #fcfaf2;
+            --marble: #f2f2f2;
+        }
+
+        body {
+            font-family: 'Fauna One', serif;
+            background-color: #1a1a1a;
+            background-image: radial-gradient(#2a2a2a 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #2d3748;
+        }
+
+        h1, h2, h3, .cinzel {
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .meander-border {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 0h40v40H0V0zm5 5v30h30V5H5zm5 5h20v20H10V10zm5 5v10h10V15H15z' fill='%23d4af37' fill-opacity='0.2'/%3E%3C/svg%3E");
+        }
+
+        .main-card {
+            background: var(--parchment);
+            border: 8px double var(--greek-gold);
+            box-shadow: 0 0 50px rgba(0,0,0,0.5), inset 0 0 100px rgba(212, 175, 55, 0.1);
+            position: relative;
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card::before {
+            content: "";
+            position: absolute;
+            left: 0; top: 0; height: 100%; width: 4px;
+            background: var(--terracotta);
+            transition: width 0.3s ease;
+        }
+
+        .option-card:hover:not(.answered-state) {
+            transform: scale(1.02);
+            border-color: var(--greek-gold);
+            cursor: pointer;
+        }
+
+        .answered-state {
+            cursor: default !important;
+            pointer-events: none;
+        }
+
+        .correct {
+            background-color: #f0fff4 !important;
+            border-color: #38a169 !important;
+            color: #2f855a !important;
+            opacity: 1 !important;
+        }
+
+        .wrong {
+            background-color: #fff5f5 !important;
+            border-color: #e53e3e !important;
+            color: #c53030 !important;
+            opacity: 1 !important;
+        }
+
+        .gold-button {
+            background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            border: 1px solid #996515;
+        }
+
+        .progress-container {
+            border: 1px solid var(--greek-gold);
+            padding: 2px;
+            background: #fff;
+        }
+
+        .greek-key-header {
+            height: 12px;
+            background-color: var(--greek-gold);
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M0 0h20v2h-18v8h14v-4h-10v2h6v-2h-10v8h18v-12z'/%3E%3C/svg%3E");
+        }
+
+        input::placeholder {
+            font-family: 'Cinzel', serif;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 meander-border">
+
+    <div id="app" class="max-w-3xl w-full main-card rounded-sm p-6 md:p-12 relative">
+        <div class="greek-key-header mb-6"></div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center py-4">
+            <h1 class="text-3xl md:text-5xl font-black text-gray-900 mb-2 leading-tight">MYTHOLOGY AND FOLKLORE</h1>
+            <div class="h-1 w-32 bg-terracotta mx-auto mb-4"></div>
+            <h2 class="text-2xl font-bold text-terracotta mb-8 cinzel">PRELIM EXAM: BSED-ENG II</h2>
+            
+            <div class="max-w-sm mx-auto mb-8">
+                <label class="block cinzel text-xs font-bold text-gray-600 mb-2 text-left">The Warrior's Name:</label>
+                <input type="text" id="user-name" placeholder="Enter your full name..." class="w-full bg-white border-2 border-gray-200 p-4 rounded-sm focus:border-gold outline-none text-lg font-bold text-gray-800 shadow-inner">
+            </div>
+
+            <div class="bg-white/50 p-6 border-2 border-dashed border-gold rounded mb-10 text-left">
+                <p class="cinzel font-bold text-gray-700 mb-3 border-b border-gray-200 pb-2">Academic Scrolls:</p>
+                <ul class="space-y-2 text-sm text-gray-700">
+                    <li class="flex items-start"><span class="mr-2">◈</span> 50 Sacred Questions</li>
+                    <li class="flex items-start"><span class="mr-2">◈</span> Automatic Google Form Submission</li>
+                </ul>
+            </div>
+            
+            <button onclick="quiz.start()" class="gold-button px-12 py-4 rounded-sm font-black text-xl hover:scale-105 transition-transform cinzel shadow-xl">
+                Enter the Labyrinth
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-end mb-4 cinzel">
+                <div>
+                    <span class="text-terracotta text-xs font-bold block mb-1">Scholar</span>
+                    <span class="text-sm font-bold text-gray-700 italic" id="display-name">---</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-terracotta text-xs font-bold block mb-1">Question</span>
+                    <span class="text-xl font-bold text-gray-900" id="question-number">1 / 50</span>
+                </div>
+            </div>
+
+            <div class="progress-container w-full mb-8">
+                <div id="progress-bar" class="bg-terracotta h-3 transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div id="question-container">
+                <h3 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-8 leading-relaxed"></h3>
+                <div id="options-grid" class="grid grid-cols-1 gap-4"></div>
+            </div>
+
+            <div class="mt-10 flex justify-between items-center">
+                <span class="cinzel text-xs font-bold text-gray-500" id="timer">00:00</span>
+                <button id="next-btn" onclick="quiz.next()" class="hidden gold-button px-10 py-3 rounded-sm cinzel font-bold">
+                    Next Chapter →
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-4">
+            <h2 class="text-4xl font-black text-gray-900 mb-2 cinzel">Triumph of Knowledge</h2>
+            <div class="h-1 w-48 bg-terracotta mx-auto mb-6"></div>
+            
+            <div class="bg-white p-6 rounded shadow-sm border border-gray-200 mb-8 max-w-sm mx-auto">
+                <p class="cinzel text-xs text-terracotta font-bold uppercase mb-1">Hall of Records</p>
+                <p class="text-2xl font-black text-gray-900 mb-4 border-b border-gray-100 pb-2" id="res-name"></p>
+                
+                <div class="flex justify-between items-center px-4">
+                    <div class="text-left">
+                        <p class="text-xs cinzel text-gray-500">Official Score</p>
+                        <p class="text-4xl font-black text-terracotta" id="final-score">0</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs cinzel text-gray-500">Max Points</p>
+                        <p class="text-4xl font-black text-gray-300">50</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inline-block relative mb-8">
+                <svg class="w-40 h-40 transform -rotate-90">
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="8" fill="transparent" class="text-gray-100" />
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="439.6" id="score-circle" class="text-terracotta transition-all duration-1000" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-3xl font-black cinzel" id="accuracy">0%</span>
+                </div>
+            </div>
+
+            <p id="feedback-text" class="text-lg italic mb-10 text-gray-700 max-w-md mx-auto"></p>
+            
+            <div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+                <button id="submit-form-btn" onclick="quiz.submitToForm()" class="gold-button px-8 py-3 rounded-sm cinzel font-bold shadow-lg hover:scale-105 transition-transform">
+                    Submit Record to Oracle
+                </button>
+                <button onclick="location.reload()" class="border-2 border-gray-900 px-8 py-3 rounded-sm cinzel font-bold hover:bg-gray-900 hover:text-white transition-colors">
+                    Begin Anew
+                </button>
+            </div>
+        </div>
+        
+        <div class="greek-key-header mt-8 transform rotate-180"></div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "According to Rationalism, myths represent an early form of what?", a: ["Scientific inquiry", "Logical thinking", "Poetic expression", "Religious dogma"], c: 1 },
+            { q: "Rationalism suggests myths are based on human attempts to explain the world through:", a: ["Faith", "Observation and Reason", "Ancient Prophecies", "Superstition"], c: 1 },
+            { q: "Early humans used myths to explain natural cycles such as tides and seasons. Rationalists view this as:", a: ["Nonsense", "Logical attempts to explain observation", "Purely fictional stories", "Divine revelations"], c: 1 },
+            { q: "Which theory emphasizes the use of 'reason' in understanding myths?", a: ["Etymological", "Allegorical", "Rationalism", "Euhemerism"], c: 2 },
+            { q: "The Etymological Theory states that all myths derive from and can be traced back to:", a: ["Ancient carvings", "Dreams", "Certain words in language", "Historical kings"], c: 2 },
+            { q: "The name 'Persephone' is often associated with the title 'Kore', which means:", a: ["Queen", "Goddess", "The Maiden", "The Mother"], c: 2 },
+            { q: "In the context of the Etymological theory, the story of Apollo's name is often derived from:", a: ["The word for 'Sun'", "The Greek word for 'Destroyer'", "The word for 'Light'", "A name for a local mountain"], c: 1 },
+            { q: "Which character is described as the 'Queen of the Underworld' and daughter of Demeter?", a: ["Hera", "Athena", "Persephone", "Aphrodite"], c: 2 },
+            { q: "The Allegorical Theory suggests that myths are symbolic representations of:", a: ["Historical wars", "Universal truths or moral lessons", "Linguistic accidents", "Alien visitations"], c: 1 },
+            { q: "When a myth uses a story about the Sun to represent 'Enlightenment', it is using:", a: ["Rationalism", "Etymology", "Allegory", "Euhemerism"], c: 2 },
+            { q: "According to the study guide, Allegories represent myths as what type of stories?", a: ["Succinct didactic stories", "Pure history", "Long epic poems", "Simple nursery rhymes"], c: 0 },
+            { q: "True or False: An allegory usually has a hidden meaning, typically a moral or political one.", a: ["True", "False"], c: 0 },
+            { q: "A story about the past considered to be true but usually a combination of fact and tradition is a:", a: ["Myth", "Legend", "Fable", "Fairytale"], c: 1 },
+            { q: "The word 'Legend' comes from the Latin 'legere', which means:", a: ["To speak", "To read", "To write", "To remember"], c: 1 },
+            { q: "What was the original meaning of 'legend' in its historical usage?", a: ["A story about a king", "A tale about a saint", "A story about a ghost", "A fictional narrative"], c: 1 },
+            { q: "A succinct didactic story in prose or verse that illustrates a universal truth is a:", a: ["Legend", "Folktale", "Fable", "Myth"], c: 2 },
+            { q: "Which of the following describes a 'larger-than-life story' passed down through generations like Robin Hood?", a: ["Fable", "Logic", "Legend", "Theory"], c: 2 },
+            { q: "Anne Frank is cited as a legend because she kept a diary of hidden life. This proves a legend can be:", a: ["Only fictional", "A person too", "Always supernatural", "Limited to written stories"], c: 1 },
+            { q: "Myths often focus on explaining natural phenomena, whereas Legends are often associated with:", a: ["Modern science", "A particular locality or person", "Animal characters exclusively", "Future predictions"], c: 1 },
+            { q: "Fables often include animals, but their main purpose is to:", a: ["Trace etymology", "Record history", "Illustrate a lesson or principle", "Entertain toddlers"], c: 2 },
+            { q: "Mythology and Folklore study falls under which college department based on the document?", a: ["College of Arts", "College of Education", "College of Law", "College of Science"], c: 1 },
+            { q: "Who is the Officer-in-Charge mentioned in the material header?", a: ["Ms. Oharrah Mae Bernardez", "Dr. Apollo Kore", "Ms. Demeter Kore", "Ms. Persephone"], c: 0 },
+            { q: "If a myth explains the sun as a golden chariot, a Rationalist would say early humans were:", a: ["Insane", "Observing the sun's motion and using available logic", "Just telling jokes", "Copying from legends"], c: 1 },
+            { q: "The term 'Kore' is another name for whom?", a: ["Athena", "Apollo", "Persephone", "Hera"], c: 2 },
+            { q: "Which goddess is the 'harvest goddess' mentioned in the text?", a: ["Artemis", "Demeter", "Hestia", "Persephone"], c: 1 },
+            { q: "The Etymological theory looks for the ______ of words.", a: ["Rhyme", "Roots/Origins", "Length", "Spelling"], c: 1 },
+            { q: "Mythical explanations of natural phenomena were based on early humans':", a: ["Visions", "Observations of the world", "Dreams", "Psychic powers"], c: 1 },
+            { q: "A 'didactic' story is one that is intended to:", a: ["Scare", "Confuse", "Teach", "Hide facts"], c: 2 },
+            { q: "Legends may include supernatural beings but are usually told as a matter of:", a: ["Fiction", "History", "Fantasy", "Humor"], c: 1 },
+            { q: "Which of these is NOT a theory mentioned in the text snippets?", a: ["Rationalism", "Quantum Theory", "Etymological Theory", "Allegorical Theory"], c: 1 },
+            { q: "According to the text, legends are associated with a particular ____ or person.", a: ["Era", "Locality", "Animal", "Object"], c: 1 },
+            { q: "The Latin root 'legere' was originally limited to:", a: ["Spoken words", "Written stories", "Paintings", "Songs"], c: 1 },
+            { q: "Beowulf and Big Foot are examples of:", a: ["Fables", "Scientific theories", "Legends", "Myths"], c: 2 },
+            { q: "Myths about day and night cycles are best analyzed by which theory?", a: ["Linguistic Theory", "Rationalism", "Aesthetic Theory", "Modernism"], c: 1 },
+            { q: "Who is the father of Persephone according to the text?", a: ["Hades", "Poseidon", "Zeus", "Ares"], c: 2 },
+            { q: "Persephone is the queen of which realm?", a: ["Olympus", "The Seas", "The Underworld", "The Sky"], c: 2 },
+            { q: "Rationalism treats myths as an early form of:", a: ["Art", "Philosophy", "Logic", "Prophecy"], c: 2 },
+            { q: "Allegories use characters to represent:", a: ["Themselves", "Abstract ideas", "Real animals", "Silent saints"], c: 1 },
+            { q: "A 'simple narrative' that illustrates a 'universal truth' is most likely a:", a: ["Fable", "Myth", "Science Journal", "Rationalist Essay"], c: 0 },
+            { q: "The text says 'legend lives on in the stories that ______ tell each other'.", a: ["Books", "People", "Animals", "Gods"], c: 1 },
+            { q: "Which Greek god's name is derived from a word meaning 'destroyer' in some theories?", a: ["Zeus", "Apollo", "Hades", "Hermes"], c: 1 },
+            { q: "Myths regarding 'changing seasons' were attempts to explain observations in a ______ way.", a: ["Mystical", "Logical", "Random", "Poetic"], c: 1 },
+            { q: "The transition from 'written stories' only to 'spoken stories' for Legends happened in which language?", a: ["Latin", "Greek", "English", "French"], c: 2 },
+            { q: "A local teacher who is well-known can be considered a:", a: ["Fable", "Myth", "Legend", "Theory"], c: 2 },
+            { q: "The harvest goddess Demeter is related to Persephone as her:", a: ["Sister", "Daughter", "Mother", "Aunt"], c: 2 },
+            { q: "Allegory comes from Greek 'allegoria', meaning what?", a: ["To speak otherwise", "To tell the truth", "To hide words", "To sing"], c: 0 },
+            { q: "Rationalism suggests myths are NOT just fanciful, but based on:", a: ["Magic", "Observation", "Luck", "Fear"], c: 1 },
+            { q: "The 'Kore' title emphasizes Persephone's status as a:", a: ["Queen", "Warrior", "Maiden", "Ghost"], c: 2 },
+            { q: "Ancient theories of myth include Rationalism and _________.", a: ["Etymological", "Structuralism", "Evolution", "Atheism"], c: 0 },
+            { q: "The study of legends often involves a combination of fact and ______.", a: ["Math", "Tradition", "Lies", "Modernity"], c: 1 }
+        ];
+
+        class Quiz {
+            constructor() {
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.startTime = null;
+                this.timerInterval = null;
+                this.answered = false;
+                this.userName = "";
+            }
+
+            start() {
+                const nameInput = document.getElementById('user-name');
+                if (!nameInput.value.trim()) {
+                    nameInput.classList.add('border-red-500');
+                    nameInput.focus();
+                    return;
+                }
+                this.userName = nameInput.value.trim();
+                document.getElementById('display-name').innerText = this.userName;
+                
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.startTime = new Date();
+                this.startTimer();
+                this.loadQuestion();
+            }
+
+            startTimer() {
+                this.timerInterval = setInterval(() => {
+                    const now = new Date();
+                    const diff = Math.floor((now - this.startTime) / 1000);
+                    const mins = Math.floor(diff / 60).toString().padStart(2, '0');
+                    const secs = (diff % 60).toString().padStart(2, '0');
+                    document.getElementById('timer').innerText = `${mins}:${secs}`;
+                }, 1000);
+            }
+
+            loadQuestion() {
+                this.answered = false;
+                const q = questions[this.currentQuestionIndex];
+                document.getElementById('question-number').innerText = `${this.currentQuestionIndex + 1} / ${questions.length}`;
+                document.getElementById('question-text').innerText = q.q;
+                document.getElementById('next-btn').classList.add('hidden');
+                
+                const progress = ((this.currentQuestionIndex + 1) / questions.length) * 100;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+
+                const optionsGrid = document.getElementById('options-grid');
+                optionsGrid.innerHTML = '';
+
+                q.a.forEach((opt, idx) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'option-card p-5 rounded-sm text-lg font-bold text-gray-700 shadow-sm';
+                    btn.innerHTML = `<span class="cinzel text-terracotta mr-3 text-sm">${String.fromCharCode(65 + idx)}.</span> ${opt}`;
+                    btn.onclick = () => this.handleAnswer(idx, btn);
+                    optionsGrid.appendChild(btn);
+                });
+            }
+
+            handleAnswer(idx, element) {
+                if (this.answered) return;
+                
+                this.answered = true;
+                const q = questions[this.currentQuestionIndex];
+                const allOptions = document.querySelectorAll('.option-card');
+                
+                allOptions.forEach(opt => opt.classList.add('answered-state', 'opacity-50'));
+
+                if (idx === q.c) {
+                    element.classList.remove('opacity-50');
+                    element.classList.add('correct');
+                    this.score++;
+                } else {
+                    element.classList.remove('opacity-50');
+                    element.classList.add('wrong');
+                    allOptions[q.c].classList.remove('opacity-50');
+                    allOptions[q.c].classList.add('correct');
+                }
+                
+                document.getElementById('next-btn').classList.remove('hidden');
+            }
+
+            next() {
+                if (this.currentQuestionIndex < questions.length - 1) {
+                    this.currentQuestionIndex++;
+                    this.loadQuestion();
+                } else {
+                    this.finish();
+                }
+            }
+
+            finish() {
+                clearInterval(this.timerInterval);
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+
+                document.getElementById('res-name').innerText = this.userName;
+                document.getElementById('final-score').innerText = this.score;
+
+                const accuracy = Math.round((this.score / questions.length) * 100);
+                document.getElementById('accuracy').innerText = `${accuracy}%`;
+
+                const circle = document.getElementById('score-circle');
+                const offset = 439.6 - (accuracy / 100) * 439.6;
+                circle.style.strokeDashoffset = offset;
+
+                let feedback = "";
+                if (accuracy >= 90) feedback = "By the grace of Athena, you have achieved mastery! Your wisdom is legendary.";
+                else if (accuracy >= 75) feedback = "A noble effort! You have learned much of the ancient ways.";
+                else if (accuracy >= 50) feedback = "You have the spark of knowledge, but more study is required to appease the gods.";
+                else feedback = "The Oracle suggests you return to your scrolls. Knowledge is built over time.";
+                document.getElementById('feedback-text').innerText = feedback;
+            }
+
+            submitToForm() {
+                const baseUrl = "https://docs.google.com/forms/d/e/1FAIpQLSeeihHTN8J7sV38dd-RAHzLeGykx7eP8jn6_0VF7hoMYzHicg/viewform";
+                const nameEntry = "entry.1349356758";
+                const scoreEntry = "entry.193571559";
+                
+                const scoreString = `${this.score}/${questions.length}`;
+                const encodedName = encodeURIComponent(this.userName);
+                const encodedScore = encodeURIComponent(scoreString);
+                
+                const finalUrl = `${baseUrl}?usp=pp_url&${nameEntry}=${encodedName}&${scoreEntry}=${encodedScore}`;
+                
+                // Open the link in a new tab
+                window.open(finalUrl, '_blank');
+            }
+        }
+
+        const quiz = new Quiz();
+    </script>
+</body>
+</html>
